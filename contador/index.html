@@ -117,7 +117,10 @@ li small{display:block;font-size:14px;color:var(--mute);font-weight:400}
 .no{color:var(--mute);margin:14px 0 0;max-width:52ch}
 .mat{border-top:1px solid var(--line);padding:18px 0}
 .mat:first-child{border-top:0}
-.mat .f{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:0 14px;align-items:start}
+.mini{width:64px;height:64px;border-radius:10px;background:var(--fill);color:var(--mute);display:grid;place-items:center;overflow:hidden;flex:none}
+.mini img{width:100%;height:100%;object-fit:cover;display:block}.mini svg.i{width:28px;height:28px}
+.fot{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.fot .mini{width:88px;height:88px}
+.mat .f{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:0 14px;align-items:start}
 .mat .km{font-size:26px;font-weight:600;line-height:1.1;letter-spacing:-.02em;text-align:right;white-space:nowrap}
 .mat .bar{margin:12px 0 6px;--c:var(--ink)}.mat.fin .bar{--c:var(--acc)}
 .mat p{margin:0;font-size:15px}.mat.fin p{color:var(--red);font-weight:600}
@@ -198,6 +201,7 @@ textarea{font:14px/1.4 ui-monospace,monospace;border-radius:8px;color:inherit;mi
     <form id="fMat" hidden autocomplete="off" novalidate>
       <div class="f2">
         <div class="wide"><span class="lb">Qué es</span><div class="seg" id="mClase" role="group" aria-label="Clase de material"><button type="button" data-k="zapas">Zapatillas</button><button type="button" data-k="bici">Carretera</button><button type="button" data-k="mtb">MTB</button></div></div>
+        <div class="wide"><span class="lb">Foto (opcional)</span><div class="fot"><div class="mini" id="mPre"></div><button type="button" class="sub" id="mFoto"></button><button type="button" class="sub" id="mSin">Quitar</button><input type="file" id="mFile" accept="image/*" aria-label="Foto del material" hidden></div></div>
         <div class="wide"><label for="mNom">Nombre</label><input id="mNom" maxlength="60"></div>
         <div><label for="mIni">Km que ya tiene</label><input id="mIni" inputmode="decimal" placeholder="0"></div>
         <div id="cLim"><label for="mLim">Cambiar a los (km)</label><input id="mLim" inputmode="decimal" placeholder="Opcional"></div>
@@ -235,10 +239,11 @@ let vista="resumen",modo="s",ancla=hoy(),met="e",sel=null,ver=40,filtro="";
 let F={tipo:null,id:null,fechaTocada:false,mat:undefined,vuelve:"resumen"},M=null; // M = material en edición
 const lim=(v,a)=>Number.isFinite(v)?Math.min(a,Math.max(0,Math.round(v))):0;
 const idOk=v=>typeof v==="string"&&/^[\w-]{1,60}$/.test(v);
+const fotoOk=f=>typeof f==="string"&&f.length<1e5&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(f);
 const norm=x=>{
   if(!x||typeof x!=="object"||!idOk(x.id))return null;
   if(Object.hasOwn(CLASES,x.clase)){const n=String(x.nombre||"").trim().slice(0,60);
-    return n?{id:x.id,clase:x.clase,nombre:n,ini:lim(+x.ini||0,1e9),lim:x.clase==="zapas"?lim(+x.lim||0,1e9):0,ret:!!x.ret,ts:+x.ts||0}:null}
+    return n?{id:x.id,clase:x.clase,nombre:n,ini:lim(+x.ini||0,1e9),lim:x.clase==="zapas"?lim(+x.lim||0,1e9):0,ret:!!x.ret,foto:fotoOk(x.foto)?x.foto:null,ts:+x.ts||0}:null}
   if(x.descanso!==undefined){const f=x.descanso;return typeof f==="string"&&/^\d{4}-\d\d-\d\d$/.test(f)&&iso(dia(f))===f?{id:"d"+f,descanso:f,ts:+x.ts||0}:null}
   if(!/^\d{4}-\d\d-\d\d$/.test(x.fecha||"")||iso(dia(x.fecha))!==x.fecha)return null;
   let t=x.tipo,m=+x.m||0,min=+x.min||0;
@@ -395,10 +400,11 @@ function pintaHist(){
 /* ---- material ---- */
 const uso=g=>{const l=S.filter(x=>x.mat===g.id),m=l.reduce((a,x)=>a+x.m,g.ini);return{m,n:l.length,ult:l[0]?.fecha}};
 const gasto=g=>{const u=uso(g);return{...u,fin:!g.ret&&g.lim>0&&u.m>=g.lim}};
+const mini=(g,s)=>{const d=g.foto?`<img src="${g.foto}" alt="">`:ico(g.clase==="zapas"?"carrera":g.clase);return s?d:`<div class="mini">${d}</div>`};
 function pintaMat(){
   const act=G.filter(g=>!g.ret),ret=G.filter(g=>g.ret);
   const una=g=>{const u=gasto(g);
-    return`<div class="mat${u.fin?" fin":""}${g.ret?" ret":""}"><div class="f">${ico(g.clase==="zapas"?"carrera":g.clase)}<div><h3>${esc(g.nombre)}</h3><small style="color:var(--mute);font-size:14px">${CLASES[g.clase]} · ${ent(u.n)}${u.ult?", último el "+fd(dia(u.ult),{day:"numeric",month:"short",year:"numeric"}):""}</small></div><div class="km">${num(u.m/1000)} km</div></div>${g.lim&&!g.ret?`<div class="bar" role="img" aria-label="${Math.round(u.m/g.lim*100)} % de su vida útil"><i style="width:${Math.min(100,u.m/g.lim*100)}%"></i></div><p>${u.fin?`Toca cambiarlas: has llegado a los ${num(g.lim/1000)} km`:`Quedan ${num((g.lim-u.m)/1000)} km hasta los ${num(g.lim/1000)}`}</p>`:""}<div class="act"><button class="sub" data-id="${g.id}" aria-label="Editar ${esc(g.nombre)}">Editar</button></div></div>`};
+    return`<div class="mat${u.fin?" fin":""}${g.ret?" ret":""}"><div class="f">${mini(g)}<div><h3>${esc(g.nombre)}</h3><small style="color:var(--mute);font-size:14px">${CLASES[g.clase]} · ${ent(u.n)}${u.ult?", último el "+fd(dia(u.ult),{day:"numeric",month:"short",year:"numeric"}):""}</small></div><div class="km">${num(u.m/1000)} km</div></div>${g.lim&&!g.ret?`<div class="bar" role="img" aria-label="${Math.round(u.m/g.lim*100)} % de su vida útil"><i style="width:${Math.min(100,u.m/g.lim*100)}%"></i></div><p>${u.fin?`Toca cambiarlas: has llegado a los ${num(g.lim/1000)} km`:`Quedan ${num((g.lim-u.m)/1000)} km hasta los ${num(g.lim/1000)}`}</p>`:""}<div class="act"><button class="sub" data-id="${g.id}" aria-label="Editar ${esc(g.nombre)}">Editar</button></div></div>`};
   $("mats").innerHTML=G.length?act.map(una).join("")+(ret.length?`<h3 style="margin-top:28px">Retirado</h3>`+ret.map(una).join(""):""):M?"":`<p class="no">Añade tus zapatillas y tus bicis. Al apuntar un entreno eliges cuál usaste y sus kilómetros se suman solos.</p>`;
   const f=G.filter(g=>gasto(g).fin);$("aviso").hidden=!f.length;
   if(f.length)$("aviso").lastElementChild.textContent="Toca cambiar: "+f.map(g=>`${g.nombre} (${num(uso(g).m/1000,0)} km)`).join(", ")}
@@ -408,14 +414,26 @@ function formMat(){
   document.querySelectorAll("#mClase button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===M.clase));
   $("cLim").hidden=M.clase!=="zapas";
   $("mNom").placeholder=M.clase==="zapas"?"Marca y modelo":"Nombre de la bici";
+  $("mPre").innerHTML=mini(M,true);$("mFoto").textContent=M.foto?"Cambiar foto":"Añadir foto";$("mSin").hidden=!M.foto;
   $("mRet").hidden=$("mBorrar").hidden=!M.id;$("mRet").textContent=M.ret?"Volver a usar":"Retirar"}
-const abreMat=(g,clase)=>{M=g?{id:g.id,clase:g.clase,ret:g.ret}:{id:null,clase:clase||"zapas",ret:false,desde:vista};
+const abreMat=(g,clase)=>{M=g?{id:g.id,clase:g.clase,ret:g.ret,foto:g.foto}:{id:null,clase:clase||"zapas",ret:false,foto:null,desde:vista};
   $("mNom").value=g?g.nombre:"";$("mIni").value=g&&g.ini?String(g.ini/1000).replace(".",","):"";$("mLim").value=g&&g.lim?String(g.lim/1000).replace(".",","):"";
   ir("material");formMat();pintaMat()};
 const cierraMat=()=>{M=null;formMat();pintaMat()};
 $("mNuevo").onclick=()=>{abreMat();$("mNom").focus()};
 $("mClase").onclick=e=>{const b=e.target.closest("button");if(b){M.clase=b.dataset.k;formMat()}};
 $("mCancel").onclick=()=>{const d=M.desde;cierraMat();if(d==="apuntar")ir(d)};
+// La foto se recorta en cuadrado y se reduce antes de guardarla: así ocupa muy poco.
+const reduce=f=>new Promise((ok,mal)=>{const u=URL.createObjectURL(f),i=new Image;
+  i.onload=()=>{const L=256,c=document.createElement("canvas"),x=c.getContext("2d"),l=Math.min(i.naturalWidth,i.naturalHeight);c.width=c.height=L;
+    x.fillStyle="#fff";x.fillRect(0,0,L,L);x.imageSmoothingQuality="high";x.drawImage(i,(i.naturalWidth-l)/2,(i.naturalHeight-l)/2,l,l,0,0,L,L);
+    URL.revokeObjectURL(u);const d=c.toDataURL("image/jpeg",.8);fotoOk(d)?ok(d):mal()};
+  i.onerror=()=>{URL.revokeObjectURL(u);mal()};i.src=u});
+$("mFoto").onclick=()=>$("mFile").click();
+$("mSin").onclick=()=>{M.foto=null;formMat();$("mFoto").focus()};
+$("mFile").onchange=async()=>{const f=$("mFile").files[0],m=M;$("mFile").value="";if(!f||!m)return;
+  try{const d=await reduce(f);if(M===m){M.foto=d;formMat()}}
+  catch(e){if(M===m){$("mErr").textContent="No se pudo leer esa foto. Prueba con otra.";$("mErr").hidden=false}}};
 const kms=i=>{const v=$(i).value.trim();return!v?0:/^\d*[.,]?\d+$/.test(v)?+v.replace(",",".")*1000:NaN};
 $("fMat").onsubmit=e=>{e.preventDefault();
   const mal=(t,i)=>{$("mErr").textContent=t;$("mErr").hidden=false;$(i).focus()};
@@ -423,7 +441,7 @@ $("fMat").onsubmit=e=>{e.preventDefault();
   if(!n)return mal("Ponle un nombre.","mNom");
   if(!(ini<=1e9))return mal("Escribe los km con números, por ejemplo 120.","mIni");
   if(!(li<=1e9))return mal("Escribe los km con números, por ejemplo 700.","mLim");
-  const g=norm({id:M.id||nuevoId("g"),clase:M.clase,nombre:n,ini,lim:li,ret:M.ret,ts:old?old.ts:Date.now()}),d=M.desde;
+  const g=norm({id:M.id||nuevoId("g"),clase:M.clase,nombre:n,ini,lim:li,ret:M.ret,foto:M.foto,ts:old?old.ts:Date.now()}),d=M.desde;
   M=null;cambia({[g.id]:g});formMat();
   if(d==="apuntar"){if((USA[F.tipo]||[]).includes(g.clase))F.mat=g.id;ir("apuntar")}
   aviso("Guardado: "+g.nombre)};
