@@ -127,6 +127,20 @@ li small{display:block;font-size:14px;color:var(--mute);font-weight:400}
 .mat .act{margin-top:12px}.mat .act button{min-height:44px;font-size:15px}
 .ret .km{color:var(--mute)}
 #aviso{margin-bottom:28px;display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:1px solid var(--red);color:var(--red);background:none;padding:10px 14px;font-weight:600}
+.hint{margin:0 0 10px;font-size:14px;color:var(--mute)}
+.fx{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
+.fx .hd{flex-wrap:nowrap;margin-bottom:4px}.tl{border:0;background:none;padding:0 4px;text-decoration:underline;font-size:15px}
+.fxr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 40px;gap:8px;align-items:end;margin-bottom:8px}
+.fxr label{font-size:14px;margin-bottom:3px}.fxr input[aria-invalid=true]{border-color:var(--red)}
+.fxr button{border:0;background:none;padding:0;font-size:22px;min-height:48px;color:var(--mute)}
+#pick{border:1px solid var(--line);border-radius:10px;padding:12px}
+.chips{display:flex;gap:6px;overflow-x:auto;margin:10px -12px;padding:2px 12px}
+.chips button{flex:none;border:1px solid var(--line);background:none;border-radius:22px;padding:0 14px;font-size:15px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#pkL{max-height:300px;overflow-y:auto}#pkL button{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:9px 2px;outline-offset:-2px}
+#pkL small{display:block;font-size:14px;font-weight:400;color:var(--mute)}
+#rFz{max-width:620px;margin-top:40px}#rFz li{display:flex;justify-content:space-between;gap:14px;border-top:1px solid var(--line);padding:11px 0}
+#rFz li>span:last-child{text-align:right;flex:none}#rFz b{font-weight:600}
 details{border-top:1px solid var(--line);padding-top:8px;margin-top:40px}
 summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
 textarea{font:14px/1.4 ui-monospace,monospace;border-radius:8px;color:inherit;min-height:96px;margin-top:10px}
@@ -166,6 +180,7 @@ textarea{font:14px/1.4 ui-monospace,monospace;border-radius:8px;color:inherit;mi
         <div class="act" style="margin-top:4px"><button class="sub" id="diaAp" hidden>Apuntar entreno este día</button><button class="sub" id="diaDe" hidden></button></div>
       </section>
     </div>
+  <section id="rFz" hidden><h2>Fuerza</h2><p class="hint" id="rFzT" style="margin:6px 0 12px;font-size:15px"></p><ul id="rFzL"></ul></section>
   </div>
   <div id="v-apuntar" class="col" hidden>
     <h2 id="fT">Apuntar entreno</h2>
@@ -176,6 +191,15 @@ textarea{font:14px/1.4 ui-monospace,monospace;border-radius:8px;color:inherit;mi
         <div id="cD"><label for="dist" id="lD">Kilómetros</label><input id="dist" inputmode="decimal" placeholder="0"></div>
         <div id="cT"><label for="hor">Duración (h y min)</label><div class="hm"><input id="hor" inputmode="numeric" placeholder="h" aria-label="Horas"><input id="min" inputmode="numeric" placeholder="min" aria-label="Minutos"></div></div>
         <div class="wide" id="cM"><label for="mat" id="lM">Material</label><select id="mat"></select><button type="button" class="sub" id="matNuevo" style="width:100%"></button></div>
+        <div class="wide" id="cFz"><span class="lb">Ejercicios con peso</span>
+          <p class="hint">Una fila por peso. Con mancuernas o kettlebells, pon el peso de cada una. Sin peso, deja los kg vacíos.</p>
+          <div id="fFz"></div>
+          <button type="button" class="sub" id="addFz" style="width:100%">Añadir ejercicio</button>
+          <div id="pick" hidden>
+            <input id="pkQ" type="search" placeholder="Buscar: sentadilla, clean, remo…" aria-label="Buscar ejercicio" maxlength="60" enterkeyhint="done">
+            <div class="chips" id="pkC"></div><div id="pkL"></div>
+            <button type="button" class="sub" id="pkX" style="width:100%;margin-top:10px">Cerrar la lista</button>
+          </div></div>
         <div class="wide"><label for="fecha">Fecha</label><input id="fecha" type="date"></div>
       </div>
       <p class="err" id="err" role="alert" hidden></p>
@@ -213,6 +237,7 @@ textarea{font:14px/1.4 ui-monospace,monospace;border-radius:8px;color:inherit;mi
   </div>
 </main>
 <div id="toast" role="status" hidden><span></span><button hidden>Deshacer</button></div>
+<script src="ejercicios.js"></script>
 <script>
 {
 // Orden fijo: también es el orden de apilado y de color en la gráfica.
@@ -240,6 +265,14 @@ let F={tipo:null,id:null,fechaTocada:false,mat:undefined,vuelve:"resumen"},M=nul
 const lim=(v,a)=>Number.isFinite(v)?Math.min(a,Math.max(0,Math.round(v))):0;
 const idOk=v=>typeof v==="string"&&/^[\w-]{1,60}$/.test(v);
 const fotoOk=f=>typeof f==="string"&&f.length<1e5&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(f);
+/* Fuerza: fz=[{e:id, s:[{s:series,n:cantidad,k:kg}]}], igual que en la app del club. Un ejercicio propio lleva e="c:Nombre". */
+const CATS=window.HYROX_EJERCICIOS||[],EJ=new Map(CATS.flatMap(([c,l])=>l.map(x=>[x[0],{id:x[0],n:x[1],al:x[2]||"",u:x[3]||"r",c}])));
+const UN={r:["Reps","reps"],m:["Metros","m"],s:["Segundos","s"],c:["Calorías","cal"]};
+const RM1=new Set(["back-squat","front-squat","box-squat","deadlift","sumo-deadlift","trap-bar-deadlift","hip-thrust","bench-press","incline-bench-press","close-grip-bench","strict-press","push-press","barbell-row","pendlay-row"]);
+const CON_FZ=["fuerza","hyrox","otro"];
+const ejer=id=>EJ.get(id)||{id,n:id.replace(/^c:/,""),al:"",u:"r",c:""};
+const limpiaFz=l=>(Array.isArray(l)?l:[]).filter(x=>x&&typeof x.e==="string"&&x.e).slice(0,40).map(x=>({e:x.e.slice(0,62),s:(Array.isArray(x.s)?x.s:[]).filter(q=>q&&(+q.n>0||+q.k>0)).slice(0,30).map(q=>{const o={};
+  if(+q.s>0)o.s=Math.min(99,Math.round(+q.s));if(+q.n>0)o.n=Math.min(1e5,+q.n);if(+q.k>0)o.k=Math.min(2000,+q.k);return o})}));
 const norm=x=>{
   if(!x||typeof x!=="object"||!idOk(x.id))return null;
   if(Object.hasOwn(CLASES,x.clase)){const n=String(x.nombre||"").trim().slice(0,60);
@@ -251,7 +284,7 @@ const norm=x=>{
     m=Array.isArray(x.runs)?x.runs.reduce((a,r)=>a+(+r?.d>0?+r.d:0),0):Array.isArray(x.km)?x.km.filter(v=>+v>0).length*1000:0;
     min=+x.dur||0;if(t==="estaciones"||t==="simulacion")t="hyrox"}
   if(!Object.hasOwn(NOM,t))t="otro";
-  return{id:x.id,fecha:x.fecha,tipo:t,m:lim(m,1e6),min:lim(min,2880),mat:USA[t]&&idOk(x.mat)?x.mat:null,ts:+x.ts||0}};
+  return{id:x.id,fecha:x.fecha,tipo:t,m:lim(m,1e6),min:lim(min,2880),mat:USA[t]&&idOk(x.mat)?x.mat:null,fz:limpiaFz(x.fz||x.est?.fz),ts:+x.ts||0}};
 const guardaLocal=()=>{try{localStorage.setItem(LS,JSON.stringify({uid,R,P,modo,met}));lleno=false}catch(e){lleno=true}};
 try{const v=JSON.parse(localStorage.getItem(LS)||"null");if(v){uid=v.uid||null;
   for(const x of Object.values(v.R||{})){const n=norm(x);if(n)R[n.id]=n}
@@ -325,7 +358,7 @@ function pinta(){
   $("nD").textContent=num(D.si);$("lD1").textContent=D.si===1?"día entrenado":"días entrenados";
   $("nN").textContent=num(D.no);$("lN").textContent=D.no===1?"día sin entrenar":"días sin entrenar";
   $("nP").textContent=num(D.pl);$("lP").textContent=D.pl===1?"descanso planificado":"descansos planificados";
-  pintaTipos(L);const s=modo==="s";$("g2").classList.toggle("sem",s);$("ch").hidden=s;$("cal").hidden=!s;$("diaAp").hidden=$("diaDe").hidden=true;
+  pintaTipos(L);pintaFz(L);const s=modo==="s";$("g2").classList.toggle("sem",s);$("ch").hidden=s;$("cal").hidden=!s;$("diaAp").hidden=$("diaDe").hidden=true;
   if(s)pintaCal(a);else pintaGrafica(a);pintaHist();pintaMat();if(F.tipo)formSel()}
 
 function pintaTipos(L){
@@ -393,9 +426,64 @@ function pintaHist(){
   for(const[k,l]of Object.entries(g).sort((a,b)=>b[0].localeCompare(a[0]))){if(n>=ver)break;
     const t=suma(l),v=l.slice(0,ver-n);n+=v.length;
     h+=`<div class="mes"><h3>${nombre("m",dia(k+"-01"))}</h3><span>${resumen(t)}</span></div><ul>`+v.map(x=>{const m=G.find(m=>m.id===x.mat);
-      return`<li><button data-id="${x.id}">${ico(x.tipo)}<span><b>${NOM[x.tipo]}</b><small>${fd(dia(x.fecha),{weekday:"short",day:"numeric",month:"short"})}${m?" · "+esc(m.nombre):""}</small></span><span>${x.m?dist(x):""}${x.min?`<small>${dur(x.min)}</small>`:""}</span></button></li>`}).join("")+"</ul>"}
+      return`<li><button data-id="${x.id}">${ico(x.tipo)}<span><b>${NOM[x.tipo]}</b><small>${fd(dia(x.fecha),{weekday:"short",day:"numeric",month:"short"})}${m?" · "+esc(m.nombre):""}</small>${x.fz.map(z=>`<small>${esc(ejer(z.e).n)}${z.s.length?": "+fzT(z):""}</small>`).join("")}</span><span>${x.m?dist(x):""}${x.min?`<small>${dur(x.min)}</small>`:""}</span></button></li>`}).join("")+"</ul>"}
   $("lista").innerHTML=h;$("no").hidden=!!L.length;$("mas").hidden=L.length<=ver;
   $("no").textContent=S.length?"No hay entrenos de este tipo.":"Aún no hay entrenos. Cuando apuntes el primero aparecerá aquí."}
+
+/* ---- fuerza ---- */
+const kgT=k=>num(k,2)+" kg";
+const lineT=(q,u)=>[q.s>1||(q.s&&q.n)?(q.n?q.s+" × ":q.s+" series"):"",q.n?num(q.n)+(u==="r"?(q.k&&q.s?"":" reps"):" "+UN[u][1]):"",q.k?(q.n||q.s?" · ":"")+kgT(q.k):""].join("");
+const fzT=x=>x.s.map(q=>lineT(q,ejer(x.e).u)).join(" / ");
+// Mejor registro de un ejercicio: más kg y, a igual peso, más cantidad. Sin peso, más cantidad.
+const mejor=(l,id)=>l.flatMap(x=>x.fz).filter(z=>z.e===id).flatMap(z=>z.s).reduce((m,q)=>!m||(q.k||0)>(m.k||0)||((q.k||0)===(m.k||0)&&(q.n||0)>(m.n||0))?q:m,null);
+function pintaFz(L){
+  const con=L.filter(x=>x.fz.length);$("rFz").hidden=!con.length;if(!con.length)return;
+  let ser=0,kg=0;const c={};
+  for(const x of con)for(const z of x.fz){c[z.e]=(c[z.e]||0)+1;for(const q of z.s){ser+=q.s||1;if(ejer(z.e).u==="r")kg+=(q.s||1)*(q.n||0)*(q.k||0)}}
+  $("rFzT").textContent=`${ser===1?"1 serie":num(ser)+" series"}${kg?` y ${num(kg,0)} kg levantados (series × repeticiones × peso)`:""}`;
+  $("rFzL").innerHTML=Object.entries(c).sort((a,b)=>b[1]-a[1]||ejer(a[0]).n.localeCompare(ejer(b[0]).n,"es")).map(([id,n])=>{
+    const j=ejer(id),m=mejor(L,id),t=mejor(S,id);let rm=0;
+    if(RM1.has(id))for(const x of L)for(const z of x.fz)if(z.e===id)for(const q of z.s)if(q.k&&q.n>1&&q.n<=10)rm=Math.max(rm,q.k*(1+q.n/30));
+    const v=m?m.k?kgT(m.k):num(m.n)+" "+UN[j.u][1]:"";
+    return`<li><span><b>${esc(j.n)}</b><small>${ent(n)}${m&&t&&m.k===t.k&&m.n===t.n?" · tu mejor marca":""}</small></span><span><b>${v}</b>${m&&m.k&&m.n?`<small>${num(m.n)} ${UN[j.u][1]}</small>`:""}${rm>(m?.k||0)?`<small>1RM estimado: ${num(rm,0)} kg</small>`:""}</span></li>`}).join("")}
+
+let fz=[],pkOpen=false,pkCat=null;
+const plano=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+const numF=v=>{v=String(v??"").trim().replace(",",".");return!v?null:/^\d+(\.\d+)?$/.test(v)?+v:NaN};
+const aTexto=l=>l.map(x=>({e:x.e,s:x.s.length?x.s.map(q=>({s:q.s??"",n:String(q.n??"").replace(".",","),k:String(q.k??"").replace(".",",")})):[{s:"",n:"",k:""}]}));
+const ultFz=id=>{for(const x of S){if(x.id===F.id)continue;const z=x.fz.find(z=>z.e===id&&z.s.length);if(z)return{f:x.fecha,z}}return null};
+function pintaForm(){
+  $("cFz").hidden=!(CON_FZ.includes(F.tipo)||fz.length);
+  $("fFz").innerHTML=fz.map((x,i)=>{const j=ejer(x.e),l=ultFz(x.e);
+    return`<div class="fx"><div class="hd"><h3>${esc(j.n)}</h3><button type="button" class="tl" data-fdel="${i}" aria-label="Quitar ${esc(j.n)}">Quitar</button></div>${l?`<p class="hint">Última vez (${fd(dia(l.f),{day:"numeric",month:"short"})}): ${fzT(l.z)}</p>`:""}${x.s.map((q,k)=>`<div class="fxr">${[["s","Series","numeric"],["n",UN[j.u][0],"decimal"],["k","Kg","decimal"]].map(([f,n,m])=>`<div><label for="fz-${i}-${k}-${f}">${n}</label><input id="fz-${i}-${k}-${f}" data-i="${i}" data-r="${k}" data-f="${f}" inputmode="${m}" maxlength="7" value="${esc(q[f])}"></div>`).join("")}<button type="button" data-rdel="${k}" data-i="${i}" aria-label="Quitar fila">×</button></div>`).join("")}<button type="button" class="tl" data-radd="${i}">Añadir otro peso</button></div>`}).join("");
+  $("addFz").hidden=pkOpen;$("pick").hidden=!pkOpen;$("addFz").textContent=fz.length?"Añadir otro ejercicio":"Añadir ejercicio";borrador()}
+$("fFz").oninput=e=>{const d=e.target.dataset;if(d.f){fz[+d.i].s[+d.r][d.f]=e.target.value;e.target.removeAttribute("aria-invalid")}};
+$("fFz").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.fdel){fz.splice(+d.fdel,1);pintaForm()}
+  else if(d.rdel){const x=fz[+d.i];x.s.splice(+d.rdel,1);if(!x.s.length)x.s.push({s:"",n:"",k:""});pintaForm()}
+  else if(d.radd){const x=fz[+d.radd],l=x.s.at(-1);x.s.push({s:l.s,n:l.n,k:""});pintaForm();$(`fz-${d.radd}-${x.s.length-1}-k`).focus()}};
+const mios=()=>[...new Set(S.flatMap(x=>x.fz.map(z=>z.e)))].slice(0,25);
+function busca(){const q=plano($("pkQ").value);
+  if(!q)return pkCat==="rec"?mios().map(ejer):[...EJ.values()].filter(x=>x.c===pkCat);
+  const w=q.split(" ");
+  return[...mios().filter(id=>!EJ.has(id)).map(ejer),...EJ.values()].map(x=>{const n=plano(x.n),t=n+" "+plano(x.al);return w.every(y=>t.includes(y))?{x,p:n===q?0:n.startsWith(q)?1:n.includes(q)?2:3}:null}).filter(Boolean).sort((a,b)=>a.p-b.p).map(o=>o.x)}
+function pintaPick(){if(!pkOpen)return;const rec=mios().length>0,q=$("pkQ").value.trim();if(!pkCat||(pkCat==="rec"&&!rec))pkCat=rec?"rec":CATS[0]?.[0];
+  $("pkC").innerHTML=[...(rec?[["rec","Los míos"]]:[]),...CATS.map(c=>[c[0],c[0]])].map(c=>`<button type="button" data-c="${esc(c[0])}" aria-pressed="${!q&&pkCat===c[0]}">${esc(c[1])}</button>`).join("");
+  const l=busca();
+  $("pkL").innerHTML=l.map(x=>`<button type="button" data-e="${esc(x.id)}">${esc(x.n)}${x.al?`<small>${esc(x.al)}</small>`:""}</button>`).join("")+(plano(q)&&!l.some(x=>plano(x.n)===plano(q))?`<button type="button" data-e="${esc("c:"+q)}">Añadir «${esc(q)}» como ejercicio mío</button>`:"");$("pkL").scrollTop=0}
+function ponEj(id){let i=fz.findIndex(x=>x.e===id);
+  if(i<0){if(fz.length>=40)return aviso("Máximo 40 ejercicios por entreno");fz.push({e:id,s:[{s:"",n:"",k:""}]});i=fz.length-1}else aviso("Ya estaba en el entreno");
+  pkOpen=false;$("pkQ").value="";pintaForm();$(`fz-${i}-0-s`).focus()}
+$("addFz").onclick=()=>{pkOpen=true;pkCat=null;pintaForm();pintaPick();$("pkQ").focus()};
+$("pkX").onclick=()=>{pkOpen=false;$("pkQ").value="";pintaForm();$("addFz").focus()};
+$("pkQ").oninput=pintaPick;
+$("pkQ").onkeydown=e=>{if(e.key!=="Enter")return;e.preventDefault();const b=$("pkQ").value.trim()&&$("pkL").querySelector("button");if(b)ponEj(b.dataset.e)};
+$("pkC").onclick=e=>{const b=e.target.closest("button");if(b){const x=$("pkC").scrollLeft;pkCat=b.dataset.c;$("pkQ").value="";pintaPick();$("pkC").scrollLeft=x}};
+$("pkL").onclick=e=>{const b=e.target.closest("button");if(b)ponEj(b.dataset.e)};
+
+/* ---- borrador: si el móvil cierra la app a mitad de un entreno, se recupera al abrirla ---- */
+const borrador=()=>{try{if(F.tipo)localStorage.setItem(LS+".borrador",JSON.stringify({F:{...F,mat:F.mat===undefined?"?":F.mat},fz,v:["dist","hor","min","fecha"].map(i=>$(i).value),t:Date.now()}));else localStorage.removeItem(LS+".borrador")}catch(e){}};
+const leeBorrador=()=>{try{const d=JSON.parse(localStorage.getItem(LS+".borrador")||"null");return d&&Object.hasOwn(NOM,d.F?.tipo)&&Array.isArray(d.fz)&&Array.isArray(d.v)&&Date.now()-d.t<432e5?d:null}catch(e){return null}};
 
 /* ---- material ---- */
 const uso=g=>{const l=S.filter(x=>x.mat===g.id),m=l.reduce((a,x)=>a+x.m,g.ini);return{m,n:l.length,ult:l[0]?.fecha}};
@@ -453,7 +541,7 @@ $("aviso").onclick=()=>ir("material");
 /* ---- formulario de entreno ---- */
 const nuevoId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 $("tipos").innerHTML=TIPOS.map(([k,n])=>`<button type="button" data-k="${k}" aria-pressed="false">${ico(k)}${n}</button>`).join("");
-const pon=x=>{$("dist").value=x.m?(x.tipo==="natacion"?String(x.m):String(x.m/1000).replace(".",",")):"";$("hor").value=x.min>=60?Math.floor(x.min/60):"";$("min").value=x.min%60||""};
+const pon=x=>{$("dist").value=x.m?(x.tipo==="natacion"?String(x.m):String(x.m/1000).replace(".",",")):"";$("hor").value=x.min>=60?Math.floor(x.min/60):"";$("min").value=x.min%60||"";fz=aTexto(x.fz);pkOpen=false};
 // Sin elección a mano se propone el último material usado con ese tipo, o el único que haya.
 const propone=(t,l)=>{const u=S.find(x=>x.tipo===t&&x.mat&&l.some(g=>g.id===x.mat));return u?u.mat:l.length===1&&t!=="otro"?l[0].id:null};
 function formSel(){
@@ -475,10 +563,11 @@ function form(){
   $("cD").hidden=t==="fuerza";$("cT").classList.toggle("wide",t==="fuerza");
   $("lD").textContent=t==="natacion"?"Metros":t==="hyrox"?"Km corridos":"Kilómetros";
   if(!F.fechaTocada)$("fecha").value=hoy();
-  formSel();
-  const u=t&&!F.id&&S.find(x=>x.tipo===t&&(x.m||x.min));$("repe").hidden=!u;
-  if(u){$("repe").dataset.id=u.id;$("repe").textContent="Como el último: "+[u.m?dist(u):"",u.min?dur(u.min):""].filter(Boolean).join(" · ")}}
-const limpia=()=>{F={tipo:null,id:null,fechaTocada:false,mat:undefined,vuelve:"resumen"};["dist","hor","min","fecha"].forEach(i=>$(i).value="");form()};
+  formSel();pintaForm();
+  const u=t&&!F.id&&S.find(x=>x.tipo===t&&(x.m||x.min||x.fz.length));$("repe").hidden=!u;
+  if(u){$("repe").dataset.id=u.id;$("repe").textContent="Como el último: "+[u.m?dist(u):"",u.min?dur(u.min):"",u.fz.length?nEj(u.fz.length):""].filter(Boolean).join(" · ")}}
+const nEj=n=>n===1?"1 ejercicio":n+" ejercicios";
+const limpia=()=>{fz=[];pkOpen=false;pkCat=null;$("pkQ").value="";F={tipo:null,id:null,fechaTocada:false,mat:undefined,vuelve:"resumen"};["dist","hor","min","fecha"].forEach(i=>$(i).value="");form()};
 $("tipos").onclick=e=>{const b=e.target.closest("button");if(!b||b.dataset.k===F.tipo)return;const k=b.dataset.k;
   if((F.tipo==="natacion")!==(k==="natacion")&&F.tipo)$("dist").value="";
   const g=G.find(g=>g.id===F.mat);if(!g||!(USA[k]||[]).includes(g.clase))F.mat=undefined;
@@ -486,8 +575,9 @@ $("tipos").onclick=e=>{const b=e.target.closest("button");if(!b||b.dataset.k===F
 $("mat").onchange=()=>{F.mat=$("mat").value||null};
 $("matNuevo").onclick=()=>{abreMat(null,USA[F.tipo][0]);$("mNom").focus()};
 $("fecha").onchange=()=>{F.fechaTocada=!!$("fecha").value};
-$("repe").onclick=()=>{const x=S.find(x=>x.id===$("repe").dataset.id);if(x)pon(x)};
+$("repe").onclick=()=>{const x=S.find(x=>x.id===$("repe").dataset.id);if(x){pon(x);pintaForm()}};
 $("cancel").onclick=()=>{const v=F.vuelve;limpia();ir(v)};
+$("campos").addEventListener("input",borrador);$("campos").addEventListener("change",borrador);
 $("campos").onsubmit=e=>{e.preventDefault();
   const mal=(t,i)=>{$("err").textContent=t;$("err").hidden=false;$(i).focus()};
   const nat=F.tipo==="natacion",lee=(i,re)=>{const v=$(i).value.trim();return!v?0:re.test(v)?+v.replace(",","."):NaN};
@@ -496,12 +586,14 @@ $("campos").onsubmit=e=>{e.preventDefault();
   const h=lee("hor",/^\d+$/),mi=lee("min",/^\d+$/),m=nat?d:d*1000;
   if(!(m<=1e6))return mal(nat?"Escribe los metros con números, por ejemplo 1500.":"Escribe los km con números, por ejemplo 10,5 (máximo 1000).","dist");
   if(!(h*60+mi<=2880))return mal("Escribe la duración con números enteros (máximo 48 horas).",Number.isNaN(mi)?"min":"hor");
+  for(const[i,z]of fz.entries())for(const[k,q]of z.s.entries())for(const c of["s","n","k"])if(Number.isNaN(numF(q[c]))){const id=`fz-${i}-${k}-${c}`;$(id).setAttribute("aria-invalid","true");return mal(`Revisa ${ejer(z.e).n}: escribe solo números.`,id)}
+  const fs=fz.map(z=>({e:z.e,s:z.s.map(q=>({s:numF(q.s),n:numF(q.n),k:numF(q.k)}))}));
   const f=F.fechaTocada&&$("fecha").value||hoy();
   if(f>hoy())return mal("La fecha todavía no ha llegado.","fecha");
-  const old=F.id&&S.find(x=>x.id===F.id),x=norm({id:F.id||nuevoId("e"),fecha:f,tipo:F.tipo,m,min:h*60+mi,mat:USA[F.tipo]&&$("mat").value||null,ts:old?old.ts:Date.now()});
+  const old=F.id&&S.find(x=>x.id===F.id),x=norm({id:F.id||nuevoId("e"),fecha:f,tipo:F.tipo,m,min:h*60+mi,mat:USA[F.tipo]&&$("mat").value||null,fz:fs,ts:old?old.ts:Date.now()});
   if(!x)return mal("Revisa la fecha.","fecha");
   if(modo!=="t")ancla=f;sel=null;const v=F.vuelve;cambia({[x.id]:x});limpia();ir(v);
-  aviso("Guardado: "+[NOM[x.tipo],x.m?dist(x):"",x.min?dur(x.min):""].filter(Boolean).join(", "))};
+  aviso("Guardado: "+[NOM[x.tipo],x.m?dist(x):"",x.min?dur(x.min):"",x.fz.length?nEj(x.fz.length):""].filter(Boolean).join(", "))};
 $("borrar").onclick=()=>{const x=S.find(x=>x.id===F.id),v=F.vuelve;limpia();ir(v);if(!x)return;cambia({[x.id]:null});aviso("Entreno borrado",()=>cambia({[x.id]:x}))};
 $("lista").onclick=e=>{const b=e.target.closest("button"),x=b&&S.find(x=>x.id===b.dataset.id);if(!x)return;
   F={tipo:x.tipo,id:x.id,fechaTocada:true,mat:x.mat,vuelve:"historial"};pon(x);$("fecha").value=x.fecha;form();ir("apuntar")};
@@ -539,8 +631,8 @@ $("filtro").onchange=()=>{filtro=$("filtro").value;ver=40;pintaHist()};
 
 /* ---- lo que se estaba escribiendo sobrevive a una versión nueva ---- */
 const CAM=["dist","hor","min","fecha","imp","mNom","mIni","mLim"],hot=window.claude?.hot;
-hot?.snapshot?.(()=>({F:{...F,mat:F.mat===undefined?"?":F.mat},M,vista,ancla,v:CAM.map(i=>$(i).value)}));
-const arranca=d=>{if(d?.v){if(d.ancla)ancla=d.ancla;if(d.F)F={vuelve:"resumen",...d.F,mat:!("mat"in d.F)||d.F.mat==="?"?undefined:d.F.mat};if(d.M)M=d.M;d.v.forEach((v,i)=>$(CAM[i]).value=v)}
+hot?.snapshot?.(()=>({F:{...F,mat:F.mat===undefined?"?":F.mat},M,fz,vista,ancla,v:CAM.map(i=>$(i).value)}));
+const arranca=d=>{d??=leeBorrador();if(Array.isArray(d?.fz))fz=d.fz;if(d?.v){if(d.ancla)ancla=d.ancla;if(d.F)F={vuelve:"resumen",...d.F,mat:!("mat"in d.F)||d.F.mat==="?"?undefined:d.F.mat};if(d.M)M=d.M;d.v.forEach((v,i)=>$(CAM[i]).value=v)}
   pinta();form();formMat();ir(d?.vista||(F.tipo?"apuntar":"resumen"));conecta()};
 hot?.ready?hot.ready(arranca):arranca(hot?.data);
 navigator.storage?.persist?.().catch(()=>{});
