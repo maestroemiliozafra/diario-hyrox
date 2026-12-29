@@ -18,7 +18,7 @@
 --line:light-dark(#e2e2e2,#353535);--fill:light-dark(#f4f4f4,#262626);
 --band:light-dark(#1d1f21,#101011);--acc:#c8301f;--red:light-dark(#b52a1c,#ff8a7a);
 --carrera:light-dark(#257de0,#338ced);--hyrox:light-dark(#f47230,#e76624);--natacion:light-dark(#00b894,#00a888);
---bici:light-dark(#f2a600,#d28e05);--mtb:light-dark(#6a4ce2,#9887ef);--fuerza:light-dark(#ee7fac,#e24d8b);--otro:light-dark(#8a8a8a,#8f8f8f)}
+--bici:light-dark(#f2a600,#d28e05);--mtb:light-dark(#6a4ce2,#9887ef);--fuerza:light-dark(#ee7fac,#e24d8b);--otro:light-dark(#8a8a8a,#8f8f8f);--desc:#d7263d}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
@@ -50,6 +50,9 @@ nav button[aria-current=page]{color:var(--red);font-weight:600}
 .big>div+div{border-left:1px solid #4a4d50;padding-left:clamp(12px,4vw,28px)}
 .big b{display:block;font-weight:600;font-size:clamp(30px,9vw,64px);line-height:1.05;letter-spacing:-.03em;white-space:nowrap}
 .big small{font-size:15px;color:#d2d2d2}
+.dias{display:flex;flex-wrap:wrap;gap:6px 24px;margin:16px 0 0;font-size:15px;color:#d2d2d2}
+.dias b{color:#fff;font-size:20px;font-weight:600;margin-right:3px}
+.dias i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:8px;background:#fff}.dias i.no-e{background:var(--desc)}
 #prev{margin:16px 0 0;font-size:15px;color:#d2d2d2}
 
 main{padding-block:28px 100px}
@@ -91,6 +94,19 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 .ch .x{border-top:1px solid var(--line);padding-top:6px;min-height:42px;font-size:13px;letter-spacing:-.02em}
 .ch [aria-pressed=true]{background:var(--fill)}.ch [aria-pressed=true] .x{color:var(--ink);font-weight:600}
 #det{margin:10px 0 0;min-height:3em;font-size:15px}
+.g2.sem{grid-template-columns:minmax(0,1fr);max-width:620px}
+.cal{display:grid;gap:2px;margin-top:14px}
+.cal>div{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:4px;border-radius:10px}
+.cal .cab{font-size:13px;color:var(--mute);text-align:center;padding-block:0}
+.cal .act-s{background:var(--fill)}
+.cal button{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;padding:4px 2px;font-size:14px;line-height:1.2}
+.cal button.fuera{color:var(--mute)}.cal button.hoy .d{background:var(--ink);color:var(--bg);font-weight:600}
+.cal .d{min-width:26px;padding:1px 4px;border-radius:6px}
+.cal .q{display:flex;gap:2px;width:100%;height:30px;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.cal .q.e,.cal .q.r{border:0}.cal .q.r{background:var(--desc)}
+.cal .q>i{flex:1;display:grid;place-items:center;background:var(--c);color:#191919}.cal .q>i[data-t=mtb]{color:light-dark(#fff,#191919)}
+.cal .q svg{width:18px;height:18px}.cal .q>i:not(:only-child) svg{width:14px;height:14px}.cal .q>i:nth-last-child(n+3) svg,.cal .q>i:nth-last-child(n+3)~i svg{display:none}
+.cal button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:-1px}
 .leg{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:14px;margin-top:8px}
 .mes{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 14px;margin-top:28px;padding-bottom:8px;border-bottom:1px solid var(--ink)}
 .mes span{font-size:15px;color:var(--mute)}
@@ -124,7 +140,8 @@ textarea{font:14px/1.4 ui-monospace,monospace;border-radius:8px;color:inherit;mi
     <div id="kpi">
       <div class="seg" id="modo" role="group" aria-label="Periodo"><button data-k="s">Semana</button><button data-k="m">Mes</button><button data-k="a">Año</button><button data-k="t">Total</button></div>
       <div class="per"><button id="ant" aria-label="Periodo anterior"><svg class="i"><use href="#i-izq"/></svg></button><span id="per"></span><button id="sig" aria-label="Periodo siguiente"><svg class="i"><use href="#i-der"/></svg></button></div>
-      <div class="big"><div><b id="nE">0</b><small id="lE">entrenos</small></div><div><b id="nK">0</b><small>kilómetros</small></div><div><b id="nT">0</b><small>horas</small></div></div>
+      <div class="big"><div><b id="nE">0</b><small id="lE">entrenos</small></div><div><b id="nK">0</b><small>kilómetros</small></div><div><b id="nT">0</b><small id="lT">horas</small></div></div>
+      <p class="dias"><span><i></i><b id="nD">0</b><span id="lD1">días entrenados</span></span><span><i class="no-e"></i><b id="nN">0</b><span id="lN">días sin entrenar</span></span></p>
       <p id="prev"></p>
     </div>
   </div>
@@ -132,7 +149,7 @@ textarea{font:14px/1.4 ui-monospace,monospace;border-radius:8px;color:inherit;mi
 <main class="in">
   <div id="v-resumen">
     <button id="aviso" hidden><svg class="i"><use href="#i-aviso"/></svg><span></span></button>
-    <div class="g2">
+    <div class="g2" id="g2">
       <section>
         <div class="hd"><h2>Por tipo</h2><div class="seg" id="met" role="group" aria-label="Medida"><button data-k="e">Entrenos</button><button data-k="k">Km</button><button data-k="h">Horas</button></div></div>
         <div class="ty" id="ty"></div>
@@ -140,8 +157,10 @@ textarea{font:14px/1.4 ui-monospace,monospace;border-radius:8px;color:inherit;mi
       <section>
         <h2 id="cT2">Evolución</h2>
         <div class="ch" id="ch"></div>
+        <div class="cal" id="cal" hidden></div>
         <div class="leg" id="leg"></div>
         <p id="det" aria-live="polite"></p>
+        <button class="sub" id="diaAp" hidden>Apuntar entreno este día</button>
       </section>
     </div>
   </div>
@@ -292,29 +311,62 @@ function pinta(){
   $("per").textContent=tot?"Todos tus entrenos":nombre(modo,a);
   $("ant").hidden=$("sig").hidden=tot;
   if(!tot)$("sig").disabled=iso(mas(modo,a,1))>hoy();
-  $("nE").textContent=num(T.e);$("lE").textContent=T.e===1?"entreno":"entrenos";$("nK").textContent=num(T.k,T.k<1000?1:0);$("nT").textContent=num(T.h,T.h<1000?1:0);
+  $("nE").textContent=num(T.e);$("lE").textContent=T.e===1?"entreno":"entrenos";$("lT").textContent=T.h===1?"hora":"horas";$("nK").textContent=num(T.k,T.k<1000?1:0);$("nT").textContent=num(T.h,T.h<1000?1:0);
   if(tot){const p=S.at(-1);$("prev").textContent=p?`Desde el ${fd(dia(p.fecha),{day:"numeric",month:"long",year:"numeric"})}`:"Apunta el primero y empieza la cuenta."}
   else $("prev").textContent=({s:"Semana anterior: ",m:"Mes anterior: ",a:"Año anterior: "})[modo]+frase(suma(entre(modo,mas(modo,a,-1))));
-  pintaTipos(L);pintaGrafica(a);pintaHist();pintaMat();if(F.tipo)formSel()}
+  const D=tot?diasDe(null,null):diasDe(iso(a),iso(mas(modo,a,1)));
+  $("nD").textContent=num(D.si);$("lD1").textContent=D.si===1?"día entrenado":"días entrenados";
+  $("nN").textContent=num(D.no);$("lN").textContent=D.no===1?"día sin entrenar":"días sin entrenar";
+  pintaTipos(L);const s=modo==="s";$("g2").classList.toggle("sem",s);$("ch").hidden=s;$("cal").hidden=!s;$("diaAp").hidden=true;
+  if(s)pintaCal(a);else pintaGrafica(a);pintaHist();pintaMat();if(F.tipo)formSel()}
 
 function pintaTipos(L){
   const g=TIPOS.map(([k,n])=>({k,n,t:suma(L.filter(x=>x.tipo===k))})).filter(x=>x.t.e),mx=Math.max(...g.map(x=>x.t[met]),0);
   $("ty").innerHTML=g.length?g.sort((x,y)=>y.t[met]-x.t[met]).map(x=>`<div style="--c:var(--${x.k})"><p><b>${x.n}</b><span>${resumen(x.t)}</span></p><div class="bar">${x.t[met]?`<i style="width:${x.t[met]/mx*100}%"></i>`:""}</div></div>`).join(""):`<p class="no">Aquí verás cuántos entrenos, kilómetros y horas llevas de cada tipo en este periodo.</p>`}
 
+/* ---- días: se cuenta desde el primer entreno apuntado; hoy solo cuenta como descanso cuando acaba ---- */
+const sigue=(f,n=1)=>{const d=dia(f);return iso(new Date(d.getFullYear(),d.getMonth(),d.getDate()+n))};
+const descanso=f=>S.length>0&&f>=S.at(-1).fecha&&f<hoy();
+function diasDe(x,y){
+  const e=new Set(S.filter(s=>(!x||s.fecha>=x)&&(!y||s.fecha<y)).map(s=>s.fecha));let no=0;
+  if(S.length){const p=S.at(-1).fecha,t=hoy();for(let f=x&&x>p?x:p;f<t&&(!y||f<y);f=sigue(f))if(!e.has(f))no++}
+  return{si:e.size,no}}
+function pintaCal(a){
+  const t=hoy(),lun=iso(a),fin=sigue(lun,7),ref=t>=lun&&t<fin?dia(t):a,m=ref.getMonth(),pri=new Date(ref.getFullYear(),m,1),ult=iso(new Date(ref.getFullYear(),m+1,0));
+  $("cT2").textContent=nombre("m",pri);
+  const por={};for(const x of S)(por[x.fecha]??=[]).push(x);
+  if(!sel||sel<iso(ini("s",pri))||sel>=sigue(iso(ini("s",dia(ult))),7))sel=t>=lun&&t<fin?t:lun;
+  let h=`<div class="cab" aria-hidden="true">${["L","M","X","J","V","S","D"].map(d=>`<span>${d}</span>`).join("")}</div>`,us=new Set,rojo=false;
+  for(let w=iso(ini("s",pri));w<=ult;w=sigue(w,7)){
+    h+=`<div${w===lun?' class="act-s"':""}>`;
+    for(let i=0;i<7;i++){const f=sigue(w,i),ts=TIPOS.map(z=>z[0]).filter(k=>por[f]?.some(x=>x.tipo===k)),r=!ts.length&&descanso(f);
+      ts.forEach(k=>us.add(k));rojo||=r;
+      h+=`<button data-id="${f}" class="${dia(f).getMonth()!==m?"fuera ":""}${f===t?"hoy":""}" aria-label="${fd(dia(f),{weekday:"long",day:"numeric",month:"long"})}: ${ts.length?ts.map(k=>NOM[k]).join(", "):r?"sin entrenar":"sin datos"}"><span class="d">${+f.slice(8)}</span><span class="q${ts.length?" e":r?" r":""}">${ts.map(k=>`<i data-t="${k}" style="--c:var(--${k})">${ico(k)}</i>`).join("")}</span></button>`}
+    h+="</div>"}
+  $("cal").innerHTML=h;
+  $("leg").innerHTML=TIPOS.filter(z=>us.has(z[0])).map(([k,n])=>`<span><i class="dot" style="--c:var(--${k})"></i>${n}</span>`).join("")+(rojo?`<span><i class="dot" style="--c:var(--desc)"></i>Sin entrenar</span>`:"");
+  detDia()}
+function detDia(){
+  document.querySelectorAll("#cal button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.id===sel));
+  const l=S.filter(x=>x.fecha===sel),n=fd(dia(sel),{weekday:"long",day:"numeric",month:"long"}),N=n[0].toUpperCase()+n.slice(1);
+  $("det").textContent=N+": "+(l.length?l.map(x=>[NOM[x.tipo],x.m?dist(x):"",x.min?dur(x.min):""].filter(Boolean).join(", ")).join(" · "):descanso(sel)?"sin entrenar":sel>hoy()?"todavía no ha llegado":sel===hoy()?"aún no has apuntado nada hoy":"antes de tu primer entreno")+".";
+  $("diaAp").hidden=sel>hoy()}
+$("cal").onclick=e=>{const b=e.target.closest("button");if(b){sel=b.dataset.id;detDia()}};
+$("diaAp").onclick=()=>{const f=sel;limpia();F.fechaTocada=true;$("fecha").value=f;ir("apuntar")};
+
 let cols=[];
 function pintaGrafica(a){
-  const k=modo==="s"?"s":modo==="t"?"a":"m";
+  const k=modo==="t"?"a":"m";
   let ps;
-  if(modo==="s")ps=[...Array(10)].map((_,i)=>mas("s",a,i-9));
-  else if(modo==="m")ps=[...Array(12)].map((_,i)=>mas("m",a,i-11));
+  if(modo==="m")ps=[...Array(12)].map((_,i)=>mas("m",a,i-11));
   else if(modo==="a")ps=[...Array(12)].map((_,i)=>new Date(a.getFullYear(),i,1));
   else{const y=new Date().getFullYear(),y0=S.length?+S.at(-1).fecha.slice(0,4):y,n=Math.min(12,Math.max(1,y-y0+1));ps=[...Array(n)].map((_,i)=>new Date(y-n+1+i,0,1))}
   cols=ps.map(p=>{const l=entre(k,p);return{p,k,id:iso(p),t:suma(l),por:TIPOS.map(([c])=>[c,suma(l.filter(x=>x.tipo===c))])}});
   const med={e:"entrenos",k:"kilómetros",h:"horas"}[met];
-  $("cT2").textContent={s:`Últimas 10 semanas, ${med}`,m:`Últimos 12 meses, ${med}`,a:`Mes a mes, ${med}`,t:`Año a año, ${med}`}[modo];
+  $("cT2").textContent={m:`Últimos 12 meses, ${med}`,a:`Mes a mes, ${med}`,t:`Año a año, ${med}`}[modo];
   const mx=Math.max(...cols.map(c=>c.t[met]),0)||1;
-  if(!cols.some(c=>c.id===sel))sel=modo==="s"||modo==="m"?cols.at(-1).id:null;
-  $("ch").innerHTML=cols.map((c,i)=>{const v=c.t[met],x=c.k==="a"?c.p.getFullYear():c.k==="m"?fd(c.p,{month:"short"}).replace(".","").slice(0,3):`${c.p.getDate()}<br>${i===0||c.p.getDate()<8?fd(c.p,{month:"short"}).replace(".","").slice(0,3):""}`;
+  if(!cols.some(c=>c.id===sel))sel=modo==="m"?cols.at(-1).id:null;
+  $("ch").innerHTML=cols.map((c,i)=>{const v=c.t[met],x=c.k==="a"?c.p.getFullYear():fd(c.p,{month:"short"}).replace(".","").slice(0,3);
     return`<button data-id="${c.id}" aria-pressed="${c.id===sel}" aria-label="${nombre(c.k,c.p)}: ${frase(c.t)}"><span class="v">${v?num(v,v<10?1:0):""}</span><span class="st" style="height:${v/mx*155}px">${c.por.filter(z=>z[1][met]).reverse().map(z=>`<i style="flex-grow:${z[1][met]};background:var(--${z[0]})"></i>`).join("")}</span><span class="x">${x}</span></button>`}).join("");
   const us=TIPOS.filter((_,i)=>cols.some(c=>c.por[i][1][met]));
   $("leg").innerHTML=us.map(([c,n])=>`<span><i class="dot" style="--c:var(--${c})"></i>${n}</span>`).join("");
@@ -434,7 +486,10 @@ $("mas").onclick=()=>{ver+=60;pinta()};
 let tt;function aviso(t,des){const b=$("toast"),u=b.lastElementChild;b.firstElementChild.textContent=t;u.hidden=!des;u.onclick=()=>{b.hidden=true;des()};b.hidden=false;clearTimeout(tt);tt=setTimeout(()=>b.hidden=true,des?8000:3000)}
 
 /* ---- controles ---- */
-$("modo").onclick=e=>{const b=e.target.closest("button");if(!b)return;modo=b.dataset.k;sel=null;guardaLocal();pinta()};
+$("modo").onclick=e=>{const b=e.target.closest("button");if(!b)return;const n=b.dataset.k;
+  // Al pasar a un periodo más corto se abre el actual o, si el largo ya acabó, su último tramo.
+  if(modo!=="t"&&"sma".indexOf(n)<"sma".indexOf(modo)&&n!=="t"){const f=sigue(iso(mas(modo,ini(modo,dia(ancla)),1)),-1);ancla=f>hoy()?hoy():f}
+  modo=n;sel=null;guardaLocal();pinta()};
 $("met").onclick=e=>{const b=e.target.closest("button");if(!b)return;met=b.dataset.k;guardaLocal();pinta()};
 const mueve=n=>{ancla=iso(mas(modo,ini(modo,dia(ancla)),n));sel=null;pinta()};
 $("ant").onclick=()=>mueve(-1);$("sig").onclick=()=>mueve(1);
