@@ -18,7 +18,7 @@
 --line:light-dark(#e2e2e2,#353535);--fill:light-dark(#f4f4f4,#262626);
 --band:light-dark(#1d1f21,#101011);--acc:#c8301f;--red:light-dark(#b52a1c,#ff8a7a);
 --carrera:light-dark(#257de0,#338ced);--hyrox:light-dark(#f47230,#e76624);--natacion:light-dark(#00b894,#00a888);
---bici:light-dark(#f2a600,#d28e05);--mtb:light-dark(#6a4ce2,#9887ef);--fuerza:light-dark(#ee7fac,#e24d8b);--otro:light-dark(#8a8a8a,#8f8f8f);--desc:#d7263d}
+--bici:light-dark(#f2a600,#d28e05);--mtb:light-dark(#6a4ce2,#9887ef);--fuerza:light-dark(#ee7fac,#e24d8b);--otro:light-dark(#8a8a8a,#8f8f8f);--desc:#d7263d;--plan:light-dark(#008a17,#0aac23)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
@@ -52,7 +52,7 @@ nav button[aria-current=page]{color:var(--red);font-weight:600}
 .big small{font-size:15px;color:#d2d2d2}
 .dias{display:flex;flex-wrap:wrap;gap:6px 24px;margin:16px 0 0;font-size:15px;color:#d2d2d2}
 .dias b{color:#fff;font-size:20px;font-weight:600;margin-right:3px}
-.dias i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:8px;background:#fff}.dias i.no-e{background:var(--desc)}
+.dias i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:8px;background:#fff}.dias i.no-e{background:var(--desc)}.dias i.pl{background:#0aac23}
 #prev{margin:16px 0 0;font-size:15px;color:#d2d2d2}
 
 main{padding-block:28px 100px}
@@ -103,7 +103,7 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 .cal button.fuera{color:var(--mute)}.cal button.hoy .d{background:var(--ink);color:var(--bg);font-weight:600}
 .cal .d{min-width:26px;padding:1px 4px;border-radius:6px}
 .cal .q{display:flex;gap:2px;width:100%;height:30px;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
-.cal .q.e,.cal .q.r{border:0}.cal .q.r{background:var(--desc)}
+.cal .q.e,.cal .q.r{border:0}.cal .q.r{background:var(--desc)}.cal .q.p{border:0;background:var(--plan);color:light-dark(#fff,#191919);place-items:center;justify-content:center;align-items:center}
 .cal .q>i{flex:1;display:grid;place-items:center;background:var(--c);color:#191919}.cal .q>i[data-t=mtb]{color:light-dark(#fff,#191919)}
 .cal .q svg{width:18px;height:18px}.cal .q>i:not(:only-child) svg{width:14px;height:14px}.cal .q>i:nth-last-child(n+3) svg,.cal .q>i:nth-last-child(n+3)~i svg{display:none}
 .cal button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:-1px}
@@ -132,7 +132,7 @@ textarea{font:14px/1.4 ui-monospace,monospace;border-radius:8px;color:inherit;mi
 </style>
 </head>
 <body data-v="resumen">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-carrera" viewBox="0 0 24 24"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z" /><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z" /><path d="M16 17h4" /><path d="M4 13h4" /></symbol><symbol id="i-hyrox" viewBox="0 0 24 24"><line x1="10" x2="14" y1="2" y2="2" /><line x1="12" x2="15" y1="14" y2="11" /><circle cx="12" cy="14" r="8" /></symbol><symbol id="i-natacion" viewBox="0 0 24 24"><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" /><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" /><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" /></symbol><symbol id="i-bici" viewBox="0 0 24 24"><circle cx="18.5" cy="17.5" r="3.5" /><circle cx="5.5" cy="17.5" r="3.5" /><circle cx="15" cy="5" r="1" /><path d="M12 17.5V14l-3-3 4-3 2 3h2" /></symbol><symbol id="i-mtb" viewBox="0 0 24 24"><path d="m8 3 4 8 5-5 5 15H2L8 3z" /></symbol><symbol id="i-fuerza" viewBox="0 0 24 24"><path d="M14.4 14.4 9.6 9.6" /><path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z" /><path d="m21.5 21.5-1.4-1.4" /><path d="M3.9 3.9 2.5 2.5" /><path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z" /></symbol><symbol id="i-otro" viewBox="0 0 24 24"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" /></symbol><symbol id="i-resumen" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" /></symbol><symbol id="i-apuntar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M8 12h8" /><path d="M12 8v8" /></symbol><symbol id="i-historial" viewBox="0 0 24 24"><path d="M3 12h.01" /><path d="M3 18h.01" /><path d="M3 6h.01" /><path d="M8 12h13" /><path d="M8 18h13" /><path d="M8 6h13" /></symbol><symbol id="i-izq" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol><symbol id="i-der" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol><symbol id="i-aviso" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></symbol></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-carrera" viewBox="0 0 24 24"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z" /><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z" /><path d="M16 17h4" /><path d="M4 13h4" /></symbol><symbol id="i-hyrox" viewBox="0 0 24 24"><line x1="10" x2="14" y1="2" y2="2" /><line x1="12" x2="15" y1="14" y2="11" /><circle cx="12" cy="14" r="8" /></symbol><symbol id="i-natacion" viewBox="0 0 24 24"><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" /><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" /><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" /></symbol><symbol id="i-bici" viewBox="0 0 24 24"><circle cx="18.5" cy="17.5" r="3.5" /><circle cx="5.5" cy="17.5" r="3.5" /><circle cx="15" cy="5" r="1" /><path d="M12 17.5V14l-3-3 4-3 2 3h2" /></symbol><symbol id="i-mtb" viewBox="0 0 24 24"><path d="m8 3 4 8 5-5 5 15H2L8 3z" /></symbol><symbol id="i-fuerza" viewBox="0 0 24 24"><path d="M14.4 14.4 9.6 9.6" /><path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z" /><path d="m21.5 21.5-1.4-1.4" /><path d="M3.9 3.9 2.5 2.5" /><path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z" /></symbol><symbol id="i-otro" viewBox="0 0 24 24"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" /></symbol><symbol id="i-resumen" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" /></symbol><symbol id="i-apuntar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M8 12h8" /><path d="M12 8v8" /></symbol><symbol id="i-historial" viewBox="0 0 24 24"><path d="M3 12h.01" /><path d="M3 18h.01" /><path d="M3 6h.01" /><path d="M8 12h13" /><path d="M8 18h13" /><path d="M8 6h13" /></symbol><symbol id="i-izq" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol><symbol id="i-der" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol><symbol id="i-aviso" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></symbol><symbol id="i-luna" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></symbol></defs></svg>
 <header>
   <div class="in">
     <div class="top"><h1>Contador de entrenos</h1><span id="sync" role="status">Cargando tus datos…</span></div>
@@ -141,7 +141,7 @@ textarea{font:14px/1.4 ui-monospace,monospace;border-radius:8px;color:inherit;mi
       <div class="seg" id="modo" role="group" aria-label="Periodo"><button data-k="s">Semana</button><button data-k="m">Mes</button><button data-k="a">Año</button><button data-k="t">Total</button></div>
       <div class="per"><button id="ant" aria-label="Periodo anterior"><svg class="i"><use href="#i-izq"/></svg></button><span id="per"></span><button id="sig" aria-label="Periodo siguiente"><svg class="i"><use href="#i-der"/></svg></button></div>
       <div class="big"><div><b id="nE">0</b><small id="lE">entrenos</small></div><div><b id="nK">0</b><small>kilómetros</small></div><div><b id="nT">0</b><small id="lT">horas</small></div></div>
-      <p class="dias"><span><i></i><b id="nD">0</b><span id="lD1">días entrenados</span></span><span><i class="no-e"></i><b id="nN">0</b><span id="lN">días sin entrenar</span></span></p>
+      <p class="dias"><span><i></i><b id="nD">0</b><span id="lD1">días entrenados</span></span><span><i class="no-e"></i><b id="nN">0</b><span id="lN">días sin entrenar</span></span><span><i class="pl"></i><b id="nP">0</b><span id="lP">descansos planificados</span></span></p>
       <p id="prev"></p>
     </div>
   </div>
@@ -160,7 +160,7 @@ textarea{font:14px/1.4 ui-monospace,monospace;border-radius:8px;color:inherit;mi
         <div class="cal" id="cal" hidden></div>
         <div class="leg" id="leg"></div>
         <p id="det" aria-live="polite"></p>
-        <button class="sub" id="diaAp" hidden>Apuntar entreno este día</button>
+        <div class="act" style="margin-top:4px"><button class="sub" id="diaAp" hidden>Apuntar entreno este día</button><button class="sub" id="diaDe" hidden></button></div>
       </section>
     </div>
   </div>
@@ -229,8 +229,8 @@ const dur=m=>{const h=Math.floor(m/60),r=Math.round(m%60);return h?(r?`${h} h ${
 const dist=x=>x.tipo==="natacion"?num(x.m,0)+" m":num(x.m/1000,2)+" km";
 const ent=n=>n===1?"1 entreno":num(n)+" entrenos";
 
-/* ---- datos: R = nube, P = cambios sin subir, S = entrenos, G = material ---- */
-let lleno=false,R={},P={},S=[],G=[],uid=null,col=null,listo=false;
+/* ---- datos: R = nube, P = cambios sin subir, S = entrenos, G = material, DP = descansos planificados ---- */
+let lleno=false,R={},P={},S=[],G=[],DP=new Map,uid=null,col=null,listo=false;
 let vista="resumen",modo="s",ancla=hoy(),met="e",sel=null,ver=40,filtro="";
 let F={tipo:null,id:null,fechaTocada:false,mat:undefined,vuelve:"resumen"},M=null; // M = material en edición
 const lim=(v,a)=>Number.isFinite(v)?Math.min(a,Math.max(0,Math.round(v))):0;
@@ -239,6 +239,7 @@ const norm=x=>{
   if(!x||typeof x!=="object"||!idOk(x.id))return null;
   if(Object.hasOwn(CLASES,x.clase)){const n=String(x.nombre||"").trim().slice(0,60);
     return n?{id:x.id,clase:x.clase,nombre:n,ini:lim(+x.ini||0,1e9),lim:x.clase==="zapas"?lim(+x.lim||0,1e9):0,ret:!!x.ret,ts:+x.ts||0}:null}
+  if(x.descanso!==undefined){const f=x.descanso;return typeof f==="string"&&/^\d{4}-\d\d-\d\d$/.test(f)&&iso(dia(f))===f?{id:"d"+f,descanso:f,ts:+x.ts||0}:null}
   if(!/^\d{4}-\d\d-\d\d$/.test(x.fecha||"")||iso(dia(x.fecha))!==x.fecha)return null;
   let t=x.tipo,m=+x.m||0,min=+x.min||0;
   if(Array.isArray(x.runs)||Array.isArray(x.km)||"dur"in x){ // formato del Diario Hyrox
@@ -253,7 +254,8 @@ try{const v=JSON.parse(localStorage.getItem(LS)||"null");if(v){uid=v.uid||null;
   if("smat".includes(v.modo))modo=v.modo;if("ekh".includes(v.met))met=v.met}}catch(e){}
 const junta=()=>{const o={...R};for(const k in P)P[k]?o[k]=P[k]:delete o[k];const v=Object.values(o);
   G=v.filter(x=>x.clase).sort((a,b)=>b.ts-a.ts);
-  S=v.filter(x=>!x.clase).sort((a,b)=>b.fecha.localeCompare(a.fecha)||b.ts-a.ts)};
+  DP=new Map(v.filter(x=>x.descanso).map(x=>[x.descanso,x]));
+  S=v.filter(x=>x.fecha).sort((a,b)=>b.fecha.localeCompare(a.fecha)||b.ts-a.ts)};
 const cambia=ops=>{Object.assign(P,ops);guardaLocal();pinta();sube()};
 const estado=()=>{const n=Object.keys(P).length;if(lleno){$("sync").textContent="No se pudo guardar: libera espacio";return}
   $("sync").textContent=!col?(listo?"Guardado en este dispositivo":"Cargando tus datos…"):!listo?"Cargando tus datos…":n?"Guardando…":"Guardado en tu cuenta"};
@@ -310,14 +312,15 @@ function pinta(){
   const tot=modo==="t",a=tot?null:ini(modo,dia(ancla)),L=tot?S:entre(modo,a),T=suma(L);
   $("per").textContent=tot?"Todos tus entrenos":nombre(modo,a);
   $("ant").hidden=$("sig").hidden=tot;
-  if(!tot)$("sig").disabled=iso(mas(modo,a,1))>hoy();
+  if(!tot)$("sig").disabled=iso(mas(modo,a,1))>(modo==="s"?sigue(hoy(),28):hoy());
   $("nE").textContent=num(T.e);$("lE").textContent=T.e===1?"entreno":"entrenos";$("lT").textContent=T.h===1?"hora":"horas";$("nK").textContent=num(T.k,T.k<1000?1:0);$("nT").textContent=num(T.h,T.h<1000?1:0);
   if(tot){const p=S.at(-1);$("prev").textContent=p?`Desde el ${fd(dia(p.fecha),{day:"numeric",month:"long",year:"numeric"})}`:"Apunta el primero y empieza la cuenta."}
   else $("prev").textContent=({s:"Semana anterior: ",m:"Mes anterior: ",a:"Año anterior: "})[modo]+frase(suma(entre(modo,mas(modo,a,-1))));
   const D=tot?diasDe(null,null):diasDe(iso(a),iso(mas(modo,a,1)));
   $("nD").textContent=num(D.si);$("lD1").textContent=D.si===1?"día entrenado":"días entrenados";
   $("nN").textContent=num(D.no);$("lN").textContent=D.no===1?"día sin entrenar":"días sin entrenar";
-  pintaTipos(L);const s=modo==="s";$("g2").classList.toggle("sem",s);$("ch").hidden=s;$("cal").hidden=!s;$("diaAp").hidden=true;
+  $("nP").textContent=num(D.pl);$("lP").textContent=D.pl===1?"descanso planificado":"descansos planificados";
+  pintaTipos(L);const s=modo==="s";$("g2").classList.toggle("sem",s);$("ch").hidden=s;$("cal").hidden=!s;$("diaAp").hidden=$("diaDe").hidden=true;
   if(s)pintaCal(a);else pintaGrafica(a);pintaHist();pintaMat();if(F.tipo)formSel()}
 
 function pintaTipos(L){
@@ -326,32 +329,35 @@ function pintaTipos(L){
 
 /* ---- días: se cuenta desde el primer entreno apuntado; hoy solo cuenta como descanso cuando acaba ---- */
 const sigue=(f,n=1)=>{const d=dia(f);return iso(new Date(d.getFullYear(),d.getMonth(),d.getDate()+n))};
-const descanso=f=>S.length>0&&f>=S.at(-1).fecha&&f<hoy();
+const descanso=f=>!DP.has(f)&&S.length>0&&f>=S.at(-1).fecha&&f<hoy();
 function diasDe(x,y){
   const e=new Set(S.filter(s=>(!x||s.fecha>=x)&&(!y||s.fecha<y)).map(s=>s.fecha));let no=0;
-  if(S.length){const p=S.at(-1).fecha,t=hoy();for(let f=x&&x>p?x:p;f<t&&(!y||f<y);f=sigue(f))if(!e.has(f))no++}
-  return{si:e.size,no}}
+  if(S.length){const p=S.at(-1).fecha,t=hoy();for(let f=x&&x>p?x:p;f<t&&(!y||f<y);f=sigue(f))if(!e.has(f)&&!DP.has(f))no++}
+  // Si al final entrenaste un día de descanso, cuenta como entrenado.
+  let pl=0;for(const f of DP.keys())if(f<=hoy()&&!e.has(f)&&(!x||f>=x)&&(!y||f<y))pl++;
+  return{si:e.size,no,pl}}
 function pintaCal(a){
   const t=hoy(),lun=iso(a),fin=sigue(lun,7),ref=t>=lun&&t<fin?dia(t):a,m=ref.getMonth(),pri=new Date(ref.getFullYear(),m,1),ult=iso(new Date(ref.getFullYear(),m+1,0));
   $("cT2").textContent=nombre("m",pri);
   const por={};for(const x of S)(por[x.fecha]??=[]).push(x);
   if(!sel||sel<iso(ini("s",pri))||sel>=sigue(iso(ini("s",dia(ult))),7))sel=t>=lun&&t<fin?t:lun;
-  let h=`<div class="cab" aria-hidden="true">${["L","M","X","J","V","S","D"].map(d=>`<span>${d}</span>`).join("")}</div>`,us=new Set,rojo=false;
+  let h=`<div class="cab" aria-hidden="true">${["L","M","X","J","V","S","D"].map(d=>`<span>${d}</span>`).join("")}</div>`,us=new Set,rojo=false,verde=false;
   for(let w=iso(ini("s",pri));w<=ult;w=sigue(w,7)){
     h+=`<div${w===lun?' class="act-s"':""}>`;
-    for(let i=0;i<7;i++){const f=sigue(w,i),ts=TIPOS.map(z=>z[0]).filter(k=>por[f]?.some(x=>x.tipo===k)),r=!ts.length&&descanso(f);
-      ts.forEach(k=>us.add(k));rojo||=r;
-      h+=`<button data-id="${f}" class="${dia(f).getMonth()!==m?"fuera ":""}${f===t?"hoy":""}" aria-label="${fd(dia(f),{weekday:"long",day:"numeric",month:"long"})}: ${ts.length?ts.map(k=>NOM[k]).join(", "):r?"sin entrenar":"sin datos"}"><span class="d">${+f.slice(8)}</span><span class="q${ts.length?" e":r?" r":""}">${ts.map(k=>`<i data-t="${k}" style="--c:var(--${k})">${ico(k)}</i>`).join("")}</span></button>`}
+    for(let i=0;i<7;i++){const f=sigue(w,i),ts=TIPOS.map(z=>z[0]).filter(k=>por[f]?.some(x=>x.tipo===k)),r=!ts.length&&descanso(f),p=!ts.length&&DP.has(f);
+      ts.forEach(k=>us.add(k));rojo||=r;verde||=p;
+      h+=`<button data-id="${f}" class="${dia(f).getMonth()!==m?"fuera ":""}${f===t?"hoy":""}" aria-label="${fd(dia(f),{weekday:"long",day:"numeric",month:"long"})}: ${ts.length?ts.map(k=>NOM[k]).join(", "):r?"sin entrenar":p?"descanso planificado":"sin datos"}"><span class="d">${+f.slice(8)}</span><span class="q${ts.length?" e":r?" r":p?" p":""}">${p?ico("luna"):""}${ts.map(k=>`<i data-t="${k}" style="--c:var(--${k})">${ico(k)}</i>`).join("")}</span></button>`}
     h+="</div>"}
   $("cal").innerHTML=h;
-  $("leg").innerHTML=TIPOS.filter(z=>us.has(z[0])).map(([k,n])=>`<span><i class="dot" style="--c:var(--${k})"></i>${n}</span>`).join("")+(rojo?`<span><i class="dot" style="--c:var(--desc)"></i>Sin entrenar</span>`:"");
+  $("leg").innerHTML=TIPOS.filter(z=>us.has(z[0])).map(([k,n])=>`<span><i class="dot" style="--c:var(--${k})"></i>${n}</span>`).join("")+(rojo?`<span><i class="dot" style="--c:var(--desc)"></i>Sin entrenar</span>`:"")+(verde?`<span><i class="dot" style="--c:var(--plan)"></i>Descanso planificado</span>`:"");
   detDia()}
 function detDia(){
   document.querySelectorAll("#cal button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.id===sel));
   const l=S.filter(x=>x.fecha===sel),n=fd(dia(sel),{weekday:"long",day:"numeric",month:"long"}),N=n[0].toUpperCase()+n.slice(1);
-  $("det").textContent=N+": "+(l.length?l.map(x=>[NOM[x.tipo],x.m?dist(x):"",x.min?dur(x.min):""].filter(Boolean).join(", ")).join(" · "):descanso(sel)?"sin entrenar":sel>hoy()?"todavía no ha llegado":sel===hoy()?"aún no has apuntado nada hoy":"antes de tu primer entreno")+".";
-  $("diaAp").hidden=sel>hoy()}
+  $("det").textContent=N+": "+(l.length?l.map(x=>[NOM[x.tipo],x.m?dist(x):"",x.min?dur(x.min):""].filter(Boolean).join(", ")).join(" · "):DP.has(sel)?"descanso planificado":descanso(sel)?"sin entrenar":sel>hoy()?"nada previsto":sel===hoy()?"aún no has apuntado nada hoy":"antes de tu primer entreno")+".";
+  $("diaAp").hidden=sel>hoy();$("diaDe").hidden=l.length>0;$("diaDe").textContent=DP.has(sel)?"Quitar descanso":"Marcar como descanso"}
 $("cal").onclick=e=>{const b=e.target.closest("button");if(b){sel=b.dataset.id;detDia()}};
+$("diaDe").onclick=()=>{const f=sel,x=DP.get(f);cambia({["d"+f]:x?null:{id:"d"+f,descanso:f,ts:Date.now()}});$("diaDe").focus()};
 $("diaAp").onclick=()=>{const f=sel;limpia();F.fechaTocada=true;$("fecha").value=f;ir("apuntar")};
 
 let cols=[];
@@ -495,14 +501,14 @@ const mueve=n=>{ancla=iso(mas(modo,ini(modo,dia(ancla)),n));sel=null;pinta()};
 $("ant").onclick=()=>mueve(-1);$("sig").onclick=()=>mueve(1);
 const elige=e=>{const b=e.target.closest("button");if(b&&b.dataset.id!==sel){sel=b.dataset.id;detalle()}};
 $("ch").onclick=elige;$("ch").onpointerover=e=>{if(e.pointerType==="mouse")elige(e)};
-$("copiar").onclick=async()=>{const t=JSON.stringify([...G,...S]);try{await navigator.clipboard.writeText(t);aviso("Datos copiados")}catch(e){$("imp").value=t;$("imp").select();aviso("Copia el texto seleccionado")}};
-$("bajar").onclick=async()=>{const f=new File([JSON.stringify([...G,...S])],`entrenos-${hoy()}.json`,{type:"application/json"});
+$("copiar").onclick=async()=>{const t=JSON.stringify([...G,...DP.values(),...S]);try{await navigator.clipboard.writeText(t);aviso("Datos copiados")}catch(e){$("imp").value=t;$("imp").select();aviso("Copia el texto seleccionado")}};
+$("bajar").onclick=async()=>{const f=new File([JSON.stringify([...G,...DP.values(),...S])],`entrenos-${hoy()}.json`,{type:"application/json"});
   if(matchMedia("(pointer:coarse)").matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==="AbortError")return}}
   const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 $("arch").onchange=async()=>{const f=$("arch").files[0];if(!f)return;$("imp").value=await f.text();$("arch").value="";$("importar").click()};
 $("importar").onclick=()=>{let v;try{v=JSON.parse($("imp").value)}catch(e){}
   if(!Array.isArray(v))return aviso("Ese texto no es una copia válida");
-  const ya=new Set([...S,...G].map(x=>x.id)),ops={};let n=0;for(const x of v){const r=norm(x);if(r&&!ya.has(r.id)&&!ops[r.id]){ops[r.id]=r;if(!r.clase)n++}}
+  const ya=new Set([...S,...G,...DP.values()].map(x=>x.id)),ops={};let n=0;for(const x of v){const r=norm(x);if(r&&!ya.has(r.id)&&!ops[r.id]){ops[r.id]=r;if(r.fecha)n++}}
   $("imp").value="";if(Object.keys(ops).length)cambia(ops);aviso(Object.keys(ops).length?"Datos importados: "+ent(n):"No había datos nuevos")};
 let diaVisto=hoy();
 document.addEventListener("visibilitychange",()=>{if(document.hidden)return;const h=hoy();
